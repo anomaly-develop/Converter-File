@@ -88,4 +88,22 @@ class TestTextTransforms < Minitest::Test
     )
     assert_equal "a\nb\n".encode("UTF-16LE"), result
   end
+
+  # --- Base64 ---
+
+  def test_base64_encode
+    result = ConverterFile::Converters::Base64Encode.new.convert("hello")
+    assert_equal "aGVsbG8=", result
+  end
+
+  def test_base64_decode
+    result = ConverterFile::Converters::Base64Decode.new.convert("aGVsbG8=")
+    assert_equal "hello", result
+  end
+
+  def test_base64_invalid_raises
+    assert_raises(ConverterFile::InvalidData) do
+      ConverterFile::Converters::Base64Decode.new.convert("!!!not-base64!!!")
+    end
+  end
 end

@@ -1,0 +1,4 @@
+#!/usr/bin/env ruby
+require_relative "../lib/converter_file"
+
+exit ConverterFile::CLI.new(ARGV).run

@@ -44,4 +44,48 @@ class TestTextTransforms < Minitest::Test
     )
     assert_equal utf8, result
   end
+
+  # --- Line endings ---
+
+  def test_to_lf
+    result = ConverterFile::Converters::LineEndings.new.convert(
+      "a\r\nb\rc\n", to_eol: "lf"
+    )
+    assert_equal "a\nb\nc\n", result
+  end
+
+  def test_to_crlf
+    result = ConverterFile::Converters::LineEndings.new.convert(
+      "a\nb\n", to_eol: "crlf"
+    )
+    assert_equal "a\r\nb\r\n", result
+  end
+
+  def test_to_cr
+    result = ConverterFile::Converters::LineEndings.new.convert(
+      "a\nb\n", to_eol: "cr"
+    )
+    assert_equal "a\rb\r", result
+  end
+
+  def test_invalid_eol_target
+    assert_raises(ConverterFile::UsageError) do
+      ConverterFile::Converters::LineEndings.new.convert("a\n", to_eol: "lfcr")
+    end
+  end
+
+  # --- Combined text transform ---
+
+  def test_text_transform_requires_option
+    assert_raises(ConverterFile::UsageError) do
+      ConverterFile::Converters::TextTransform.new.convert("a\n")
+    end
+  end
+
+  def test_text_transform_eol_then_encoding
+    result = ConverterFile::Converters::TextTransform.new.convert(
+      "a\r\nb\r\n", to_eol: "lf", to_encoding: "UTF-16LE"
+    )
+    assert_equal "a\nb\n".encode("UTF-16LE"), result
+  end
 end
